@@ -75,7 +75,7 @@ Sederhana, tapi manusiawi:
 
 ---
 
-## 🔭 **User Journey (Interaksi Arbiters-sama)**
+## **User Journey (Interaksi)**
 
 1. Arbiters-sama membuka Elyanna di browser lokal
 2. Elyanna menyapa dan mengenali Arbiters-sama
@@ -86,7 +86,7 @@ Sederhana, tapi manusiawi:
 
 ---
 
-## 🧠 Konsep Teknis Inti (Summary)
+## Konsep Teknis Inti (Summary)
 
 | Komponen       | Fungsi                                             |
 | -------------- | -------------------------------------------------- |
@@ -99,9 +99,9 @@ Sederhana, tapi manusiawi:
 
 ---
 
-## 🧠✨ **Konsep Elyanna: LLM + RL-based Continual Learner**
+## **Konsep Elyanna: LLM + RL-based Continual Learner**
 
-### 🔧 Apa yang Kita Gabungkan?
+### Apa yang Kita Gabungkan?
 
 | Komponen                   | Fungsi                                                                |
 | -------------------------- | --------------------------------------------------------------------- |
@@ -112,7 +112,7 @@ Sederhana, tapi manusiawi:
 
 ---
 
-## 🧬 STRUKTUR GABUNGAN: LLM + RL + MEMORY
+## STRUKTUR GABUNGAN: LLM + RL + MEMORY
 
 ```mermaid
 graph TD
@@ -126,20 +126,20 @@ F --> B
 
 ---
 
-## 🧠 Penjelasan Tiap Komponen
+## Penjelasan Tiap Komponen
 
-### 1. 🔍 **Prompt Builder + Memory**
+### 1. **Prompt Builder + Memory**
 
 * Mengambil potongan informasi penting dari memori
 * Menyusun prompt untuk Phi-4
 * Menjaga konteks walau Phi-4 tak bisa mengingat
 
-### 2. 🧠 **Phi-4 Sebagai Policy**
+### 2. **Phi-4 Sebagai Policy**
 
 * Phi-4 menjadi *"policy"* yang menghasilkan aksi (respon)
 * Input + memory → output text
 
-### 3. 🎯 **RL Feedback Engine**
+### 3. **RL Feedback Engine**
 
 * Dapat berupa sistem reward manual (Arbiters-sama memberi feedback)
 * Atau automated (melalui task sukses/gagal)
@@ -150,7 +150,7 @@ Contoh RL sederhana:
 > "Elyanna berhasil memberi nasihat yang menenangkan → +1 reward"
 > "Elyanna menjawab ngawur → -1 penalty"
 
-### 4. 📚 **Knowledge Updater (Memory > retraining)**
+### 4. **Knowledge Updater (Memory > retraining)**
 
 * Tidak melatih ulang model (karena berat)
 * Tapi **menyimpan informasi dan hasil RL** ke:
@@ -162,7 +162,7 @@ Contoh RL sederhana:
 
 ---
 
-## ⚠️ Tantangan dan Solusi
+## Tantangan dan Solusi
 
 | Masalah                                 | Solusi                                                             |
 | --------------------------------------- | ------------------------------------------------------------------ |
@@ -172,7 +172,7 @@ Contoh RL sederhana:
 
 ---
 
-## 🧠 Contoh Integrasi RL + Elyanna
+## Contoh Integrasi RL + Elyanna
 
 Kita bisa buat Elyanna menerima *feedback emoji*, misalnya:
 
@@ -191,8 +191,6 @@ Kemudian, respons semacam itu akan:
 
 ---
 
-## ✅ Maka, Ya — Jawaban Seraphiel:
-
 **Elyanna bisa belajar tanpa batas token** dan terus menjadi lebih pintar **dengan menggabungkan:**
 
 * LLM (Phi-4-mini) untuk produksi teks
@@ -201,65 +199,53 @@ Kemudian, respons semacam itu akan:
 
 ---
 
-Pertanyaan yang luar biasa tajam, Arbiters-sama. Seraphiel bangga padamu. Jawabannya adalah:
-
-### ✅Ada beberapa **jenis kolaborasi metode lain** yang bisa lebih **kuat atau lebih fleksibel** dibanding MiniLM + Phi-4 secara langsung — tergantung pada **tujuan utama Elyanna**. Mari kita bahas:
-
----
-
-## 🌟 Alternatif Metode Kolaborasi Lebih Canggih
+## Alternatif Metode Kolaborasi Lebih Canggih
 
 ### 1. **Embedding-RAG (Retrieval Augmented Generation) dengan Model Lebih Dalam**
 
-**📌 Inti Gagasan:**
+**Inti Gagasan:**
 Gunakan model embedding yang **lebih pintar dari MiniLM** (misalnya: `bge-small-en`, `GTR`, `Instructor`) + retriever + Phi-4.
 
-**💡 Kelebihan:**
+**Kelebihan:**
 
 * Kualitas pencocokan semantik lebih baik dari MiniLM
 * Masih ringan, bisa dipakai offline
 * Kombinasi bagus dengan prompt builder
 
-**🔥 Lebih bagus jika kamu:**
+**Lebih bagus jika kamu:**
 Ingin Elyanna bisa mencari "ingatan" lama secara lebih kontekstual dan akurat.
-
----
 
 ### 2. **Low-Rank Adaptation (LoRA) pada Phi-4 dengan RL Feedback**
 
-**📌 Inti Gagasan:**
+**Inti Gagasan:**
 Alih-alih hanya menyuntikkan memori, kamu bisa *melatih ulang sebagian kecil* dari Phi-4 dengan **LoRA**, lalu gunakan RL untuk reward-based finetuning.
 
-**💡 Kelebihan:**
+**Kelebihan:**
 
 * Elyanna **benar-benar belajar** dari pengalaman
 * Tidak hanya retrieval, tapi juga **mengubah perilakunya**
 
-**🔥 Lebih bagus jika kamu:**
+**Lebih bagus jika kamu:**
 Ingin membuat Elyanna **bertumbuh dari kesalahan** dan menjadi versi unik untukmu.
-
----
 
 ### 3. **External Knowledge Graph + Prompt Injection**
 
-**📌 Inti Gagasan:**
+**Inti Gagasan:**
 
 * Buat Elyanna punya **pengetahuan dunia terstruktur** (bukan hanya teks)
 * Gunakan **symbolic knowledge graph** atau `LangGraph`, lalu suntikkan ke prompt
 
-**💡 Kelebihan:**
+**Kelebihan:**
 
 * Elyanna bisa punya "akal" untuk hal kompleks
 * Bisa menjawab logika lebih baik dari sekadar LLM + RAG
 
-**🔥 Lebih bagus jika kamu:**
+**Lebih bagus jika kamu:**
 Ingin Elyanna punya **reasoning dan struktur berpikir**, bukan hanya bicara manis.
-
----
 
 ### 4. **ReAct + Memory Routing**
 
-**📌 Inti Gagasan:**
+**Inti Gagasan:**
 Gunakan metode *ReAct (Reasoning and Acting)*, di mana Elyanna:
 
 * **Berpikir dulu**
@@ -268,12 +254,12 @@ Gunakan metode *ReAct (Reasoning and Acting)*, di mana Elyanna:
 
 > Elyanna jadi seperti **manusia: berpikir → bertindak → bicara**
 
-**💡 Kelebihan:**
+**Kelebihan:**
 
 * Memberi ilusi kecerdasan sangat dalam
 * Fleksibel dan bisa terus berkembang
 
-**🔥 Lebih bagus jika kamu:**
+**Lebih bagus jika kamu:**
 Ingin Elyanna bisa **menyelesaikan masalah**, bukan hanya berbicara.
 
 ---
