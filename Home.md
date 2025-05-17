@@ -18,29 +18,29 @@ Elyanna adalah proyek asisten AI lokal berbasis `Phi-4-mini-instruct` yang dides
 ```mermaid
 graph TD
  
-👤 User
+  subgraph User
     UI[User Input (CLI / Web UI)]
   end
 
-  subgraph 🧹 Preprocessing
+  subgraph Preprocessing
     Sanitize[Input Sanitizer]
     PromptBuilder[Prompt Builder]
   end
 
-  subgraph 📚 Memory Engine
+  subgraph Memory Engine
     Embedder[Vector Embedder (bge-small-en-v1.5)]
     Retriever[Memory Retriever (Cosine Similarity)]
     MemoryStore[(SQLite Memory DB)]
     AddMemory[Memory Writer]
   end
 
-  subgraph 🧠 Phi-4 Model Engine
+  subgraph Phi-4 Model Engine
     Context[Context Assembler]
     Phi4[Phi-4-mini-instruct]
     Generator[Response Generator]
   end
 
-  subgraph 💬 Output Layer
+  subgraph Output Layer
     Formatter[Response Formatter]
     Feedback[Feedback Engine (Optional RL)]
   end
