@@ -17,7 +17,8 @@ Elyanna adalah proyek asisten AI lokal berbasis `Phi-4-mini-instruct` yang dides
 
 ```mermaid
 graph TD
-  subgraph 👤 User
+ 
+👤 User
     UI[User Input (CLI / Web UI)]
   end
 
