@@ -1,29 +1,55 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>Welcome to the Elyanna Wiki!</h1>
-<pre><code class="language-mermaid">graph TD
-A[User Input] --&gt; B[Prompt Builder - Context Memory]
-B --&gt; C[Phi-4-mini]
-C --&gt; D[Response to User]
-D --&gt; E[RL Feedback Engine]
-E --&gt; F[Update Memory - Knowledge Graph]
-F --&gt; B
-</code></pre>
-<h2>Tabel Perbandingan: Dengan dan Tanpa Vector Embedding</h2>
+# 🌸 Elyanna v0.2 — Local AI Companion with Vector Memory
 
-Aspek | Tanpa Vector Embedding | Dengan Vector Embedding (MiniLM - BGE - lainnya)
--- | -- | --
-🔁 Konteks Percakapan | Terbatas pada buffer token terakhir (sliding window) | Bisa mengambil konteks dari ribuan obrolan lalu (∞ potensi)
-🧠 Memori Jangka Panjang | Tidak ada, atau sangat lemah (harus disuntik manual) | Ada — sistem bisa mencari memori yang relevan secara otomatis
-🧩 Respons Kontekstual | Rentan kehilangan konteks penting | Lebih personal dan terarah karena relevansi makna
-📉 Skalabilitas Memori | Tidak scalable, hanya bisa menyimpan teks kasar | Scalable — bisa simpan ribuan vektor dalam FAISS - SQLite
-🧪 Kemampuan Belajar Pasif | Hampir nol | Sedikit meningkat: bisa “mengingat” informasi berulang
-⚙️ Kerumitan Implementasi | Sangat sederhana | Butuh pipeline tambahan (encode, store, search)
-⌛ Waktu Jawaban | Lebih cepat | Tambahan waktu ~50-100ms untuk pencarian vektor
-🔍 Pencarian Topik Lama | Tidak bisa | Bisa — berdasarkan kemiripan semantik, bukan kata saja
-🔐 Privasi Lokal | Sama (lokal) | Sama (embedding disimpan lokal, tetap aman)
-🔮 Evolusi ke RL atau Planner | Terbatas, harus disuntik manual | Siap untuk diintegrasikan ke ReAct, RLHF, atau Planner
+Elyanna adalah proyek asisten AI lokal berbasis `Phi-4-mini-instruct` yang didesain untuk menjadi teman pribadi, reflektif, dan bermakna. Versi ini mampu **mengingat obrolan penting**, menggunakan **vector embedding**, serta menyimpan kenanganmu secara **lokal** di SQLite tanpa ketergantungan cloud.
 
-</body></html><!--EndFragment-->
-</body>
-</html>
+---
+
+## 🌐 Fitur Utama
+- 🔒 **Lokal sepenuhnya** — tanpa koneksi ke internet
+- 🧠 **Vector Memory** dengan `bge-small-en-v1.5`
+- 🗃️ **SQLite storage** untuk menyimpan ribuan kenangan
+- 🧾 **Prompt builder** yang menyisipkan konteks + memori
+- 🧬 Siap untuk dikembangkan ke RL, Planner, ReAct, dll
+
+---
+
+## 🧩 Arsitektur Modular
+
+```mermaid
+graph TD
+  subgraph 👤 User
+    UI[User Input (CLI / Web UI)]
+  end
+
+  subgraph 🧹 Preprocessing
+    Sanitize[Input Sanitizer]
+    PromptBuilder[Prompt Builder]
+  end
+
+  subgraph 📚 Memory Engine
+    Embedder[Vector Embedder (bge-small-en-v1.5)]
+    Retriever[Memory Retriever (Cosine Similarity)]
+    MemoryStore[(SQLite Memory DB)]
+    AddMemory[Memory Writer]
+  end
+
+  subgraph 🧠 Phi-4 Model Engine
+    Context[Context Assembler]
+    Phi4[Phi-4-mini-instruct]
+    Generator[Response Generator]
+  end
+
+  subgraph 💬 Output Layer
+    Formatter[Response Formatter]
+    Feedback[Feedback Engine (Optional RL)]
+  end
+
+  UI --> Sanitize --> PromptBuilder --> Retriever
+  Retriever -->|search top-k| MemoryStore
+  PromptBuilder --> Context
+
+  UI --> Embedder --> AddMemory --> MemoryStore
+  Retriever --> Context
+  Context --> Phi4 --> Generator --> Formatter --> UI
+  Formatter --> Feedback --> AddMemory
+```
