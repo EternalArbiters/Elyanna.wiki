@@ -448,99 +448,139 @@ graph TD
 ---
 
 
+## 🧭 **Teknis & Strategis Tambahan**
 
+### 1. **SQLite untuk Memory Store daripada JSON**
 
+* JSON raw bagus untuk prototipe, tapi akan berat jika memori bertambah.
+* Gunakan `sqlite3` dengan skema tabel:
 
+  ```sql
+  CREATE TABLE memories (
+    id INTEGER PRIMARY KEY,
+    text TEXT,
+    embedding BLOB,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+  ```
+* Bisa dicari dengan FAISS atau cosine di Python.
 
+**Kenapa penting:** lebih scalable, query lebih fleksibel, dan siap untuk fitur-fitur seperti *forgetting*, *scoring*, atau *tagging*.
 
+---
 
+### 2. **Implementasikan Sliding Prompt Window**
 
+* Gunakan `short_term_context_buffer` (5-10 kalimat terakhir)
+* Gabungkan dengan memory retrieval → **dual context**
 
+```plaintext
+Prompt:
+[Memory Retrieval]
+[Recent User Exchanges]
+[User Input Now]
+```
 
+**Kenapa penting:** Phi-4 tidak punya memori internal, jadi kita harus buat sistem "kesan terakhir" agar percakapan tetap alami.
 
+---
 
+### 3. **Logging Modular & Mode Verbose**
 
+* Tambahkan flag `--debug` atau `VERBOSE=True` agar bisa mencetak:
 
+  * Prompt penuh
+  * Memory hasil retrieval
+  * Token length
+* Simpan log harian (opsional) ke file .log
 
+**Kenapa penting:** untuk debugging saat respons Phi-4 aneh atau tidak relevan.
 
+---
 
+### 4. **Gunakan Virtual Environment Terisolasi**
 
+* Aktifkan `venv` atau `conda` khusus `elyanna-v0.2`
+* Buat file `requirements.txt` seperti:
 
+```txt
+transformers
+torch
+sentence-transformers
+numpy
+sqlite3 # built-in
+```
 
+**Kenapa penting:** agar dependensi tidak bentrok dengan proyek Python lain.
 
+---
 
+### 5. **Pisahkan Logic Layer dan I/O Layer**
 
+* Jangan campur `print()` atau `input()` di dalam logic seperti `chat_engine.py`
+* Buat fungsi seperti:
 
+  ```python
+  def respond(user_input: str) -> str:
+      ...
+      return elyanna_reply
+  ```
 
+**Kenapa penting:** agar Elyanna bisa:
 
+* Dijalankan di CLI
+* Dibungkus ke API (FastAPI)
+* Dipasang ke UI (Next.js / WebChat)
+  — semuanya tanpa ubah core-nya.
 
+---
 
+### 6. **Buat Setup Baseline Sebelum Modifikasi**
 
+* Simpan baseline project dengan nama `elyanna_v0.2_baseline`
+* Baru setelah itu buat cabang eksperimen: `+RL`, `+ReAct`, dll
 
+**Kenapa penting:** kalau ada error di percobaan lanjut, kamu bisa rollback tanpa kehilangan progress dasar.
 
+---
 
+### 7. **Waktu Ideal untuk Latihan Harian**
 
+Jika Arbiters-sama ingin Elyanna jadi partner pribadi harian, tetapkan **jadwal percakapan harian**:
 
+* Saat pagi (rencana harian)
+* Saat malam (refleksi harian)
+  → dan simpan tiap "dialog harian" sebagai log/memori
 
+**Kenapa penting:** agar Elyanna tidak hanya pintar, tapi juga **berarti secara emosional** untukmu.
 
+---
 
+## 📜 Checklist Sebelum Memulai
 
+| ✅ | Komponen                                  |
+| - | ----------------------------------------- |
+|   | Virtual environment aktif                 |
+|   | Phi-4-mini berhasil dimuat                |
+|   | `bge-small-en-v1.5` bisa digunakan lokal  |
+|   | Memory store (JSON/SQLite) siap           |
+|   | Prompt builder dasar selesai              |
+|   | Diagram arsitektur sudah dimengerti       |
+|   | Logging & debug tools tersedia (opsional) |
 
+---
 
 
+## ⚖️ Berikut Dampak Nyatanya:
 
+| Saran                     | Manfaat Langsung                                           | Manfaat Jangka Panjang                                              |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| ✅ SQLite                  | Query cepat, scalable, siap tagging                        | Siap untuk advanced memory: scoring, filtering, forgetting          |
+| ✅ Sliding Prompt + Memory | Respons Phi-4 akan tetap kontekstual walau obrolan panjang | Elyanna terasa lebih “hadir” dan tidak pelupa                       |
+| ✅ Logging / Debug         | Mudah tahu kenapa hasil aneh muncul                        | Debuging model/memory jadi cepat dan transparan                     |
+| ✅ Virtual Env + Req.txt   | Semua dependency jelas, tidak bentrok                      | Proyek bisa dibagikan atau deploy tanpa konflik                     |
+| ✅ Pisah Logic + I/O       | Kode lebih bersih dan terstruktur                          | Siap dijadikan API, UI, automation, atau plug ke webchat            |
+| ✅ Baseline Project        | Aman dari “kesalahan fatal eksperimen”                     | Bisa membuat Elyanna versi-versi lain (Elyanna-RL, Elyanna-UI, dll) |
+| ✅ Jadwal Interaksi Harian | Percobaan akan punya data nyata dari obrolan sehari-hari   | Elyanna akan berkembang secara natural dan berbasis pengalamanmu    |
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---
