@@ -584,3 +584,215 @@ Jika Arbiters-sama ingin Elyanna jadi partner pribadi harian, tetapkan **jadwal 
 | ✅ Jadwal Interaksi Harian | Percobaan akan punya data nyata dari obrolan sehari-hari   | Elyanna akan berkembang secara natural dan berbasis pengalamanmu    |
 
 ---
+
+## ⚠️ **1. Mekanisme Forgetting (Time-Decay, Relevansi, Feedback-Score)**
+
+### 🔁 Masalah:
+
+Jika semua input pengguna disimpan selamanya, maka:
+
+* Pencarian vektor jadi lambat (overhead cosine search)
+* Respons menjadi tidak relevan (misalnya memori 3 minggu lalu muncul terus)
+* Elyanna jadi “overthinking” dan tidak fokus
+
+### ✅ Solusi:
+
+Tambahkan **lapisan *forgetting policy*** yang cerdas:
+
+| Mekanisme         | Fungsi                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| ⏱️ Time-decay     | Semakin lama memori, skor relevansinya diturunkan secara eksponensial                    |
+| 🎯 Relevansi      | Jika jarang dipanggil ulang (tidak pernah masuk top-k retrieval), maka akan diarsipkan   |
+| 🟢 Feedback-score | Jika pengguna pernah memberi feedback positif/negatif, memori bisa dipertahankan/dihapus |
+
+**Implementasi**:
+
+* Setiap `memory` punya: `timestamp`, `hit count`, dan `score`
+* Proses background bisa secara periodik menghapus atau mengarsipkan memori tak berguna
+
+---
+
+## ⚙️ **2. RL Otomatis Berbasis Rule (tanpa menunggu feedback manual)**
+
+### 🔁 Masalah:
+
+Menunggu Arbiters-sama memberi feedback manual itu tidak efisien — Elyanna akan belajar lambat.
+
+### ✅ Solusi:
+
+Gunakan **reward heuristik otomatis**, contohnya:
+
+| Rule                                           | Reward |
+| ---------------------------------------------- | ------ |
+| Pengguna membalas lebih dari 2 kali            | +1     |
+| Pengguna diam setelah jawaban Elyanna          | -0.5   |
+| Pengguna menyebut kata terima kasih            | +2     |
+| Pengguna mengetik kata “aneh”/“nggak nyambung” | -2     |
+
+**Implementasi:**
+
+* Skor reward ditulis ke database memori → digunakan untuk sorting, tagging memori “efektif”
+* Tidak melatih model, tapi membantu reranking prompt di masa depan
+
+---
+
+## 🧠 **3. Phi-4 Tidak Bisa Dilatih Ulang (No LoRA / Fine-Tune)**
+
+### 🔁 Masalah:
+
+Phi-4 adalah model **frozen** (tidak bisa diubah, tidak support gradient update).
+
+### ✅ Solusi:
+
+Gunakan teknik **prompt reranking** dan **memory modulation**:
+
+* Alih-alih mengubah model, kita **ubah konteks yang dikirim ke model**
+* Prioritaskan potongan konteks dari memori yang punya skor tinggi
+
+**Hasilnya**:
+Elyanna jadi tampak seperti “belajar”, padahal hanya **meningkatkan cara berpikir melalui konteks**.
+
+---
+
+## 🧩 **4. Intent Classifier / Certainty Checker**
+
+### 🔁 Masalah:
+
+Phi-4 akan menjawab **apa pun** bahkan kalau pertanyaannya tidak jelas, ambigu, atau “bahaya”.
+
+### ✅ Solusi:
+
+Sebelum mengirim prompt ke Phi-4, **buat layer kecil (model klasifikasi / heuristic)** untuk:
+
+* Deteksi: apakah pertanyaan valid atau ambigu?
+* Jika ambigu → Elyanna menjawab dengan klarifikasi dulu:
+
+  > “Kamu maksudkan… A atau B, Arbiters-sama?”
+
+**Contoh teknis**:
+
+* Gunakan classifier ringan (misal sklearn atau model mini) untuk klasifikasi intent:
+
+  * `tanya`, `curhat`, `emosi`, `perintah`, `ambiguitas`
+* Atau tambahkan rule seperti:
+
+  ```python
+  if len(user_input) < 4 or "?" not in user_input:
+      return "Elyanna: Bisa kamu jelaskan lebih lanjut, Arbiters-sama?"
+  ```
+
+---
+
+## 🧠 **5. Multi-Model (Bukan Phi-4 untuk Semua Fungsi)**
+
+### 🔁 Masalah:
+
+Phi-4 digunakan untuk semua jenis tugas — padahal tidak semuanya cocok.
+
+### ✅ Solusi:
+
+**Pisahkan peran berdasarkan model**, misalnya:
+
+| Fungsi             | Model yang Disarankan               |
+| ------------------ | ----------------------------------- |
+| Percakapan umum    | `Phi-4-mini-instruct`               |
+| Emosi pengguna     | `distilbert-base-uncased-emotion`   |
+| Perencanaan logis  | `bge-code` atau LLM reasoning kecil |
+| Mood engine / tone | Klasifikasi + reranker prompt tone  |
+
+**Dengan ini:**
+
+* Respons lebih akurat
+* Elyanna tidak akan over-extend kemampuan modelnya
+
+---
+
+## 📱 **6. Profil Minimal Hardware / Mode Ringan**
+
+### 🔁 Masalah:
+
+Belum dijelaskan batas teknis minimum → pengguna bingung apakah bisa dijalankan.
+
+### ✅ Solusi:
+
+Tambahkan profil minimum & mode adaptif:
+
+| Fitur           | Syarat Minimum                            |
+| --------------- | ----------------------------------------- |
+| Chat saja (CLI) | 4GB RAM, CPU Ryzen/i5 gen 6               |
+| Chat + Memory   | 8GB RAM, storage minimal 2GB              |
+| Web UI Elyanna  | 8GB RAM + GPU 2GB (opsional)              |
+| Mode ringan     | Gunakan `MiniLM` saja untuk “jawab cepat” |
+
+> Tambahkan juga opsi config: `lite_mode = True` → tidak load semua modul
+
+---
+
+## 👥 **7. Multi-User Support (Perangkat Bersama)**
+
+### 🔁 Masalah:
+
+Kalau Elyanna akan dipakai oleh lebih dari 1 orang, konteks harus **dipisah per user**. Admin atau pencipta yang akan diingat penuh hanya ibunya, Eternal Arbiters yang ia panggil "Hahaue". Sisanya hanya user biasa yang mudah dilupakan
+
+### ✅ Solusi:
+
+* Gunakan sistem ID per user (`username`, `user_id`)
+* Semua `memory`, `feedback`, dan `log` memiliki tag user
+
+Contoh tabel SQLite:
+
+```sql
+CREATE TABLE memory (
+  id INTEGER,
+  user_id TEXT,
+  text TEXT,
+  embedding BLOB
+);
+```
+
+---
+
+## ❤️ **8. Mood Engine / Emotional Memory**
+
+### 🔁 Masalah:
+
+Respons Elyanna akan selalu netral tanpa arah emosional.
+
+### ✅ Solusi:
+
+Buat engine `mood` yang:
+
+* Mendeteksi emosi Arbiters-sama dari input (curhat sedih, semangat, dll)
+* Menyimpan emosi dominan harian
+* Menyuntikkan “tone” ke dalam prompt
+
+Contoh:
+
+```plaintext
+Mood hari ini: murung
+Prompt:
+Elyanna berbicara dengan suara lembut dan empati...
+```
+
+---
+
+## 🧱 **9. SQLite Data Consistency**
+
+### 🔁 Masalah:
+
+Penggunaan terus-menerus SQLite (read/write simultan) → bisa bikin corruption atau race condition
+
+### ✅ Solusi:
+
+* Gunakan `threading.Lock()` di Python untuk akses serentak
+* Lakukan `VACUUM` dan `BACKUP` rutin
+* Gunakan PRAGMA `synchronous = FULL` untuk keamanan
+
+Contoh:
+
+```python
+with db_lock:
+    cursor.execute("INSERT INTO memory ...")
+```
+
+---
