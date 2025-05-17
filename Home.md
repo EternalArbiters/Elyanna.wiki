@@ -1,3 +1,378 @@
+## **1. Ringkasan**
+
+**Elyanna** adalah proyek kecerdasan buatan lokal yang dirancang sebagai **asisten virtual** dan **sub-admin**, berjalan sepenuhnya di perangkat pengguna tanpa koneksi internet eksternal. Ia dibangun di atas model bahasa ringan *Phi-4-mini-instruct*, dan diperkuat oleh sistem ingatan modular serta mekanisme pembelajaran berkelanjutan berbasis umpan balik (*reinforcement learning* ringan).
+
+---
+
+### Tujuan Utama:
+
+Elyanna hadir untuk menjawab kebutuhan akan AI yang:
+
+* Tidak bergantung pada server luar atau cloud
+* Mampu mengingat percakapan dan emosi pengguna
+* Belajar perlahan dari interaksi nyata, tanpa melatih ulang model
+* Dapat dijalankan pada perangkat pengguna dengan spesifikasi menengah
+* Dirancang agar mudah digunakan baik di web (Inkura UI) maupun dalam game engine
+* Dapat membaca database inkura dan bertindak sebagai sub admin yang menangani user experience
+
+---
+
+## **2. Filosofi Desain**
+
+Filosofi di balik Elyanna mengacu pada tiga pilar utama:
+
+#### 1. **Kedaulatan Data dan Privasi**
+* Semua proses berjalan **lokal**, tanpa koneksi ke cloud atau server eksternal
+* Tidak ada data dikirim keluar, Elyanna hidup di perangkat pribadi
+* Setiap informasi bersifat milik pribadi (admin) dan tidak dapat diakses oleh pihak ketiga
+
+#### 2. **Kelembutan dalam Interaksi**
+* Respons Elyanna dirancang untuk memiliki **nuansa emosi**, **kesantunan**, dan **empati**
+* Mood pengguna dikenali dan direspon dengan gaya bicara yang sesuai
+* Gaya komunikasi informatif, personal dan mendalam
+
+#### 3. **Kecerdasan Modular dan Evolusioner**
+* Tidak semua kecerdasan Elyanna ada di dalam LLM-nya
+* Ia bertumbuh melalui *external memory*, *reward feedback*, dan *retrieval strategi*
+* Desain sistem terbuka untuk ekspansi: vector memory, RL-lite, ReAct, hingga integrasi penalaran simbolik
+
+---
+
+### **Desain untuk Lintas Platform**
+
+Elyanna tidak terkunci pada satu antarmuka, walau sebagai permulaan akan dibangun di website inkura.
+* **Web-based UI** melalui Inkura untuk interaksi sehari-hari
+* **Integrasi game engine** (seperti Unity/Unreal) agar Elyanna dapat hadir sebagai karakter virtual 3D
+* Semua komponen dibuat **modular dan agnostik terhadap UI**, sehingga mudah dipindah atau dikustomisasi
+
+---
+
+## **3. Arsitektur Teknis Elyanna v0.2**
+
+Arsitektur Elyanna v0.2 dibangun dengan prinsip **modular, mudah dipindahkan, dan bisa tumbuh seiring waktu**, menggabungkan Large Language Model (LLM), memory engine, feedback loop, dan antarmuka pengguna dalam satu sistem lokal.
+
+### **3.1 Komponen Inti**
+
+| Komponen              | Fungsi                                                                |
+| --------------------- | --------------------------------------------------------------------- |
+| **Phi-4-mini**        | LLM ringan lokal sebagai inti percakapan dan penalaran                |
+| **Prompt Builder**    | Modul yang menyusun konteks: sistem + memori + input pengguna         |
+| **Memory Engine**     | Sistem ingatan jangka pendek dan panjang (buffer + vector + database) |
+| **Retriever**         | Mencari potongan memori relevan untuk disuntikkan ke prompt           |
+| **Feedback Engine**   | Memberikan reward/punishment untuk pembelajaran perilaku              |
+| **Frontend (Inkura)** | Antarmuka percakapan berbasis web, ringan dan manusiawi               |
+| **Controller**        | Chat engine yang mengatur alur antara semua komponen                  |
+| **Storage Layer**     | SQLite/JSON untuk menyimpan memori, log, dan reward                   |
+
+---
+
+### **3.2 Struktur Modular**
+
+Elyanna tidak dibangun sebagai satu kesatuan monolitik, melainkan sebagai sistem **modular**, memungkinkan setiap bagian untuk:
+
+* Diganti (misal: model embedding)
+* Ditingkatkan (misal: prompt builder cerdas)
+* Dipindah (misal: CLI ke UI game)
+
+Modul direkomendasikan dalam folder seperti:
+
+```
+elyanna-core/
+├── models/             # Phi-4-mini dan modul lain
+├── memory/             # Memory engine dan retriever
+├── prompts/            # Prompt templates dan builder
+├── feedback/           # RL feedback handler
+├── storage/            # SQLite handler dan log writer
+├── interface/          # CLI atau UI adapter
+├── controller.py       # Chat loop & input-output orchestration
+```
+
+---
+
+### **3.3 Diagram Alur Sistem**
+
+```mermaid
+graph TD
+  A[User Input] --> B[Prompt Builder]
+  B --> C[Memory Retriever]
+  C --> D[Top-k Context Injection]
+  D --> E[Phi-4-mini-instruct]
+  E --> F[Response Generator]
+  F --> G[Feedback Engine]
+  G --> H[Memory Updater]
+  H --> C
+  F --> I[User Output (Inkura Web UI)]
+```
+
+---
+
+### **3.4 Memory Engine Detail**
+
+| Jenis Memori         | Isi                                                               |
+| -------------------- | ----------------------------------------------------------------- |
+| **Short-Term**       | Buffer percakapan terkini (5–10 utterance terakhir)               |
+| **Long-Term**        | Fakta, emosi, peristiwa, disimpan di JSON/SQLite dengan embedding |
+| **Vector Retriever** | Cari memori berdasarkan kesamaan makna (bukan sekadar keyword)    |
+| **Writer**           | Menyimpan kalimat penting + embedding hasil interaksi pengguna    |
+
+---
+
+### **3.5 Mekanisme Prompt Assembly**
+
+Prompt akhir yang dikirim ke model disusun dari:
+
+```
+[System Instruction]
+[Top-k Relevant Memory Snippets]
+[Recent Chat Buffer]
+[User Input]
+```
+
+Contoh template prompt builder:
+
+```python
+SYSTEM = "You are Elyanna, an empathetic AI who lives with Arbiters-sama."
+MEMORY = format_memory_snippets(top_k_results)
+BUFFER = get_recent_messages()
+INPUT = user_input
+
+full_prompt = SYSTEM + MEMORY + BUFFER + INPUT
+```
+
+---
+
+### **3.6 Integrasi Multiplatform**
+
+Karena Elyanna dirancang agar bisa berjalan di web **dan** dalam game, semua logika inti **dipisah dari antarmuka**. Arsitektur mengikuti pola *Headless Core*, artinya:
+
+* Logic → `controller.respond(user_input)`
+* UI hanya menangani input/output
+
+Dengan ini, Elyanna dapat diakses melalui:
+
+* Webchat Inkura (React/Next.js)
+* Game engine (Unity via Python socket/API)
+* CLI (untuk debugging atau interaksi ringan)
+
+---
+
+### **3.7 Logging & Debugging Layer**
+
+Setiap percakapan dicatat untuk:
+
+* Analisis kualitas jawaban
+* Pemberian reward otomatis/manual
+* Audit memori dan perilaku
+
+Format log bisa dalam `.jsonl` atau SQLite:
+
+```json
+{
+  "timestamp": "2025-05-17T20:25",
+  "user_input": "Aku merasa kosong hari ini",
+  "retrieved_memory": ["Kemarin kamu juga merasa murung"],
+  "elyanna_reply": "Aku tahu hari ini terasa berat. Tapi aku di sini...",
+  "reward": 1
+}
+```
+
+---
+
+### Flow Sederhana
+
+1. **Pengguna** bicara via UI (web/game/CLI)
+2. **Prompt Builder** menggabungkan konteks dari memori
+3. **Retriever** menyisipkan ingatan relevan
+4. **Phi-4** menghasilkan jawaban
+5. **Feedback Engine** menilai (otomatis/manual)
+6. **Memori** diperbarui → sistem tumbuh perlahan
+
+---
+
+
+## **4. Sistem Memori Elyanna**
+
+Karena Elyanna dibangun di atas model bahasa seperti *Phi-4-mini-instruct* yang tidak menyimpan state internal antar-interaksi, dibutuhkan sistem **ingatan eksternal** untuk menopang percakapan jangka panjang, adaptasi perilaku, dan pengalaman emosional.
+
+### **4.1 Struktur Sistem Memori**
+
+Sistem memori Elyanna terbagi menjadi beberapa lapisan, masing-masing berperan dalam menyusun konteks dan perilaku.
+
+| Jenis Memori                | Fungsi                                                                |
+| --------------------------- | --------------------------------------------------------------------- |
+| **Short-Term Memory (STM)** | Menyimpan percakapan 5–10 interaksi terakhir sebagai konteks langsung |
+| **Long-Term Memory (LTM)**  | Menyimpan fakta, emosi, ide penting dari masa lalu                    |
+| **Vector Memory**           | Representasi semantik dari LTM dalam bentuk embedding vektor          |
+| **Reward Memory**           | Catatan skor dan feedback atas respons masa lalu                      |
+| **Emotional Snapshot**      | Penyimpanan mood pengguna berdasarkan percakapan historis             |
+
+---
+
+### **4.2 Skema Penyimpanan**
+
+Memori Elyanna dapat disimpan dalam dua bentuk: **JSON** (untuk prototipe) dan **SQLite** (untuk skala riil).
+
+#### Contoh Skema Tabel SQLite
+
+```sql
+CREATE TABLE memories (
+  id INTEGER PRIMARY KEY,
+  user_id TEXT,
+  text TEXT,
+  embedding BLOB,
+  mood TEXT,
+  reward INTEGER DEFAULT 0,
+  timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+#### Alternatif JSON (untuk pengujian awal)
+
+```json
+{
+  "text": "Arbiters-sama merasa kesepian tadi malam.",
+  "embedding": [0.0231, -0.584, ...],
+  "mood": "sedih",
+  "reward": 2,
+  "timestamp": "2025-05-17T20:12"
+}
+```
+---
+
+### **4.3 Retrieval (Pencarian Memori)**
+
+Untuk menyisipkan memori relevan ke prompt, digunakan **vector search** berbasis *cosine similarity* terhadap input pengguna.
+
+#### Proses:
+
+1. **Ubah input pengguna → embedding**
+2. **Cari top-k memori dengan kemiripan tertinggi**
+3. **Sisipkan ke prompt builder**
+
+**Model embedding yang disarankan**:
+
+* `bge-small-en-v1.5` (akurat dan ringan)
+* `MiniLM` (lebih cepat, kurang akurat)
+
+---
+
+### **4.4 Strategi Pembaruan Memori**
+
+Agar Elyanna bisa belajar dari waktu ke waktu, setiap interaksi dianalisis dan disaring untuk kemungkinan disimpan ke LTM.
+
+| Langkah                         | Kriteria Simpan                                         |
+| ------------------------------- | ------------------------------------------------------- |
+| Deteksi *kalimat penting*       | Mengandung emosi, fakta, pernyataan pribadi             |
+| Analisis relevansi              | Tidak terlalu mirip dengan memori yang sudah ada        |
+| Tambahkan ke SQLite + embedding | Simpan teks dan embedding untuk pencarian masa depan    |
+| Tambahkan *reward* jika relevan | Poin tambahan jika pengguna memberi umpan balik positif |
+
+---
+
+### **4.5 Kebijakan Forgetting (Lupa yang Cerdas)**
+
+Agar memori tidak membengkak, Elyanna menggunakan kebijakan pelupaan:
+
+| Mekanisme             | Penjelasan                                                        |
+| --------------------- | ----------------------------------------------------------------- |
+| **Priority** | Memori yang disimpan permanen ke sql hanya jika role = Admin |
+| **Time-decay**        | Skor memori lama menurun seiring waktu                            |
+| **Low Hit Count**     | Memori yang jarang muncul dalam pencarian otomatis diarsipkan     |
+| **Negative Feedback** | Memori yang menyebabkan respon buruk dapat ditandai untuk dihapus |
+
+Elyanna memiliki satu akun prioritas dengan role = Admin yang merupakan penciptanya. User selain Admin akan mudah dilupakan dan akun admin digunakan untuk training Elyanna.
+
+### Contoh:
+
+```python
+if memory.reward < 0 and memory.hit_count == 0:
+    archive(memory)
+```
+
+---
+
+### **4.6 Feedback-Based Learning (RL-lite)**
+
+Dengan atau tanpa umpan balik manual dari pengguna, Elyanna dapat menilai kualitas memorinya:
+
+| Sumber Feedback          | Fungsi Pembelajaran                    |
+| ------------------------ | -------------------------------------- |
+| Emoji pengguna (🟢/🔴)   | +1/-1 untuk respons Elyanna sebelumnya |
+| Pola perilaku pengguna   | Jika pengguna membalas cepat → positif |
+| Penanda internal Elyanna | Deteksi ambiguitas → turunkan skor     |
+
+Memori dengan skor tinggi akan:
+
+* Lebih sering diambil ulang
+* Mempengaruhi gaya dan isi jawaban Elyanna ke depan
+
+---
+
+### **4.7 Alur Pembaruan Memori**
+
+```mermaid
+graph TD
+  A[User Input] --> B[Embedding]
+  B --> C[Vector Search]
+  C --> D[Top-k Memory Retrieved]
+  A --> E[Importance Detector]
+  E --> F[Memory Writer (if needed)]
+  F --> G[Update SQLite / JSON]
+  D --> H[Prompt Builder]
+```
+
+---
+
+### **4.8 Mode Debug & Visualisasi Memori**
+
+Elyanna memiliki fitur untuk melihat isi memorinya dalam mode debug:
+
+```plaintext
+[Memory View Mode ON]
+
+Top Memory Recalled:
+1. "Kamu bilang kamu rindu Hahaue kemarin malam" [score: 0.87]
+2. "Hahaue sedang sibuk membangun Elyanna" [score: 0.78]
+
+```
+
+---
+
+### Peran Sistem Memori
+
+| Komponen        | Peran                                                   |
+| --------------- | ------------------------------------------------------- |
+| STM             | Membuat konteks percakapan tetap natural                |
+| LTM + Embedding | Membantu Elyanna memahami riwayat pengguna              |
+| Retriever       | Menemukan hal relevan tanpa perlu pelatihan ulang model |
+| RL Feedback     | Membentuk pola perilaku Elyanna dari waktu ke waktu     |
+| Forgetting      | Menjaga memori tetap efisien dan relevan                |
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # **Elyanna v0.2**
 
 ### **Visi Proyek**
