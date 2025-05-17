@@ -375,45 +375,45 @@ Elyanna: Kamu pernah bilang seminggu lalu juga merasa seperti ini. Mungkin ini w
 ```mermaid
 graph TD
   subgraph User
-    UI[User Input (CLI / Web UI)]
+    UI[User_Input_-_CLI_or_Web_UI]
   end
 
   subgraph Preprocessing
-    Sanitize[Input Sanitizer]
-    PromptBuilder[Prompt Builder]
+    Sanitize[Input_Sanitizer]
+    PromptBuilder[Prompt_Builder]
   end
 
   subgraph Memory_Engine
-    Embedder[Vector Embedder (bge-small-en-v1.5)]
-    Retriever[Memory Retriever (Cosine Similarity)]
-    MemoryStore[(memory_store.json / SQLite)]
-    AddMemory[Memory Writer]
+    Embedder[Vector_Embedder_-_bge-small-en-v1.5]
+    Retriever[Memory_Retriever_-_Cosine_Similarity]
+    MemoryStore[(memory_store.json_or_SQLite)]
+    AddMemory[Memory_Writer]
   end
 
   subgraph Phi4_Model_Engine
-    Context[Context Assembler]
+    Context[Context_Assembler]
     Phi4[Phi-4-mini-instruct]
-    Generator[Response Generator]
+    Generator[Response_Generator]
   end
 
   subgraph Output_Layer
-    Formatter[Response Formatter]
-    Feedback[Feedback Engine (Optional RL)]
+    Formatter[Response_Formatter]
+    Feedback[Feedback_Engine_-_Optional_RL]
   end
 
-  %% Arus utama percakapan
+  %% Main conversation flow
   UI --> Sanitize --> PromptBuilder --> Retriever
-  Retriever -->|search top-k| MemoryStore
+  Retriever -->|search_top_k| MemoryStore
   PromptBuilder --> Context
 
-  %% Embed dan simpan input user
+  %% Embed and store user input
   UI --> Embedder --> AddMemory --> MemoryStore
 
-  %% Bangun konteks dan beri ke Phi-4
+  %% Build context and send to Phi-4
   Retriever --> Context
   Context --> Phi4 --> Generator --> Formatter --> UI
 
-  %% Opsional feedback manual
+  %% Optional manual feedback
   Formatter --> Feedback --> AddMemory
 ```
 
