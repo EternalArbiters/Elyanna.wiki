@@ -374,29 +374,29 @@ Elyanna: Kamu pernah bilang seminggu lalu juga merasa seperti ini. Mungkin ini w
 
 ```mermaid
 graph TD
-  subgraph 👤 User
+  subgraph User
     UI[User Input (CLI / Web UI)]
   end
 
-  subgraph 🧹 Preprocessing
+  subgraph Preprocessing
     Sanitize[Input Sanitizer]
     PromptBuilder[Prompt Builder]
   end
 
-  subgraph 📚 Memory Engine
+  subgraph Memory_Engine
     Embedder[Vector Embedder (bge-small-en-v1.5)]
     Retriever[Memory Retriever (Cosine Similarity)]
     MemoryStore[(memory_store.json / SQLite)]
     AddMemory[Memory Writer]
   end
 
-  subgraph 🧠 Phi-4 Model Engine
+  subgraph Phi4_Model_Engine
     Context[Context Assembler]
     Phi4[Phi-4-mini-instruct]
     Generator[Response Generator]
   end
 
-  subgraph 💬 Output Layer
+  subgraph Output_Layer
     Formatter[Response Formatter]
     Feedback[Feedback Engine (Optional RL)]
   end
