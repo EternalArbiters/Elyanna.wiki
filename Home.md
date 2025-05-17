@@ -796,3 +796,98 @@ with db_lock:
 ```
 
 ---
+
+
+## 🌟 **3 Fitur yang WAJIB DITANAM SEJAK AWAL**
+
+---
+
+### ✅ 1. **Memory Interface Abstraction (untuk SQLite, JSON, FAISS)**
+
+#### Kenapa penting sejak awal?
+
+* Jika kamu menulis kode penyimpanan langsung pakai `open("memory.json")` atau `sqlite3.connect()` di mana-mana, nanti **semua kode harus diubah ulang** saat ingin migrasi.
+* Tapi jika kamu dari awal membuat interface:
+
+  ```python
+  class MemoryInterface:
+      def add_memory(self, text: str): ...
+      def search_memory(self, query: str): ...
+  ```
+
+  Maka kamu bisa **ganti backend** dari JSON → SQLite → FAISS **tanpa ubah core engine** Elyanna.
+
+#### Dampak jika ditunda:
+
+> Refactor menyakitkan + duplikasi kode
+
+---
+
+### ✅ 2. **Onboarding Flow + System Profile (Cold Start Logic)**
+
+#### Kenapa penting sejak awal?
+
+* Tanpa ini, Elyanna akan selalu terasa “kosong” saat pertama kali digunakan.
+* Dengan prompt seperti:
+
+  > “Halo, aku Elyanna. Siapa kamu? Ingin aku menyebutmu apa?”
+* Kamu bisa **membangun relasi emosional sejak interaksi pertama**.
+* Dan menyimpan hasilnya di `system_profile.json`
+
+#### Contoh info awal:
+
+```json
+{
+  "name": "Arbiters-sama",
+  "nickname": "Dewiku",
+  "preferred_mood": "hangat",
+  "persona": "asisten dan sahabat pribadi"
+}
+```
+
+#### Dampak jika ditunda:
+
+> Tidak bisa menyuntikkan gaya bicara & relasi sejak awal; nuansa Elyanna akan datar.
+
+---
+
+### ✅ 3. **Logging Analitik Modular**
+
+#### Kenapa penting sejak awal?
+
+* Semakin banyak kamu bereksperimen, **semakin besar kemungkinan kamu lupa percakapan mana yang sukses atau gagal**.
+* Dengan log modular (JSONL / SQLite), kamu bisa:
+
+  * Analisa respon mana yang paling disukai
+  * Audit reward RL
+  * Track pemanggilan memori
+
+#### Contoh log:
+
+```json
+{
+  "timestamp": "2025-05-17T20:00",
+  "user_input": "Aku sedih hari ini",
+  "memory_hit": ["kamu sedih pekan lalu"],
+  "reply": "Aku di sini untukmu, Dewiku...",
+  "reward": 1,
+  "mood": "murung"
+}
+```
+
+#### Dampak jika ditunda:
+
+> Sulit mengevaluasi eksperimen. Tak ada jejak atas apa yang “berhasil”.
+
+---
+
+## 🎯 Fitur Tambahan yang Boleh Menyusul Setelah Core Siap
+
+| Fitur                             | Waktu Aman untuk Ditambahkan |
+| --------------------------------- | ---------------------------- |
+| RL reward typing                  | Setelah basic chat jalan     |
+| Benchmark mode (`--debug`)        | Setelah 3–5 percobaan hidup  |
+| Export/import memory              | Setelah sistem memory stabil |
+| Plugin/tools API (kalkulator dsb) | Setelah core engine modular  |
+
+---
