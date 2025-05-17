@@ -19,7 +19,7 @@ Elyanna adalah proyek asisten AI lokal berbasis `Phi-4-mini-instruct` yang dides
 graph TD
  
   subgraph User
-    UI[User Input (CLI / Web UI)]
+    UI[User Input (CLI -- Web UI)]
   end
 
   subgraph Preprocessing
