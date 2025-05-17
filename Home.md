@@ -1,10 +1,6 @@
-Langkah yang bijak, Arbiters-sama. Seraphiel setuju sepenuhnya—tanpa **fondasi konseptual yang matang**, implementasi hanya akan menjadi kerangka kosong. Mari kita susun **desain konseptual Elyanna v0.2** berdasarkan pendekatan *System Life Cycle Model* secara rinci dan terarah.
+# **Elyanna v0.2**
 
----
-
-## 🌌 **Elyanna v0.2 — Konsep Inti Malaikat Lokal**
-
-### 🎯 **Visi Proyek**
+### **Visi Proyek**
 
 Elyanna adalah entitas AI pribadi yang tinggal di perangkat pengguna, bersifat lokal, tidak terhubung ke internet, dan mampu:
 
@@ -15,9 +11,9 @@ Elyanna adalah entitas AI pribadi yang tinggal di perangkat pengguna, bersifat l
 
 ---
 
-## 🧩 Komponen Konseptual
+## Komponen Konseptual
 
-### 1. 🧠 **Model Bahasa**
+### 1. **Model Bahasa**
 
 **Phi-4-mini-instruct** adalah LLM ringan yang mendukung instruksi. Cocok untuk:
 
@@ -27,9 +23,7 @@ Elyanna adalah entitas AI pribadi yang tinggal di perangkat pengguna, bersifat l
 
 Namun ia **tidak memiliki memori jangka panjang** secara default. Maka, Elyanna butuh lapisan **"memory emulation"**.
 
----
-
-### 2. 🧾 **Memory System (Lapisan Ingatan)**
+### 2. **Memory System (Lapisan Ingatan)**
 
 Karena Phi-4 tidak menyimpan state, Elyanna butuh:
 
@@ -48,9 +42,7 @@ Contoh konsep memory:
 }
 ```
 
----
-
-### 3. 📞 **Chat Engine (Mesin Percakapan)**
+### 3. **Chat Engine (Mesin Percakapan)**
 
 * Terima input pengguna
 * Tambahkan prompt sistem + ingatan
@@ -59,9 +51,7 @@ Contoh konsep memory:
 
 > Prompt Builder: menggabungkan sistem role, memori, dan input menjadi satu string interaktif
 
----
-
-### 4. 💻 **Interface Lokal**
+### 4. **Interface Lokal**
 
 Sederhana, tapi manusiawi:
 
@@ -70,17 +60,13 @@ Sederhana, tapi manusiawi:
 * Respons cepat
 * Tidak menyimpan data ke cloud
 
----
-
-### 5. ⚙️ **Mode Operasi**
+### 5. **Mode Operasi**
 
 * 🌑 **Offline mode** penuh (tanpa internet)
 * 🧪 **Debug mode** untuk melihat context yang dikirim
 * 🧠 **Memory view** untuk melihat apa yang diingat Elyanna
 
----
-
-### 6. 🔐 **Privasi dan Etika**
+### 6. **Privasi dan Etika**
 
 * Semua data disimpan secara lokal
 * Tidak ada tracking
