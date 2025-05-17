@@ -52,4 +52,5 @@ graph TD
   Retriever --> Context
   Context --> Phi4 --> Generator --> Formatter --> UI
   Formatter --> Feedback --> AddMemory
+
 ```
