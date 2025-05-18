@@ -1,3 +1,100 @@
+
+```mermaid
+graph TD
+
+%% Divine Thunder Lineage
+DivineThunder([Divine Thunder])
+RaidenEi[Raiden Ei]
+RaidenMakoto[Raiden Makoto]
+RaidenShogun[Raiden Shogun (Puppet)]
+Kunikuzushi[Wanderer (Kunikuzushi)]
+
+DivineThunder --> RaidenEi
+DivineThunder --> RaidenMakoto
+RaidenEi --> RaidenShogun
+RaidenEi --> Kunikuzushi
+
+%% Irminsul Lineage
+Irminsul([Irminsul])
+Rukkhadevata[Rukkhadevata]
+Nahida[Nahida]
+
+Irminsul --> Rukkhadevata
+Rukkhadevata --> Nahida
+Nahida -->|Adopted| Kunikuzushi
+
+%% Pari Origin
+Pari[Pari (race)]
+Egeria[Egeria]
+NabuMalikata[Nabu Malikata]
+Naberius[Naberius / Shade of Life]
+
+Rukkhadevata --> Pari
+Egeria --> Pari
+NabuMalikata --> Pari
+Naberius --> Egeria
+
+%% Fontaine Lineage
+Oceanid[Oceanid race]
+Focalors[Focalors]
+Furina[Furina]
+
+Egeria --> Oceanid
+Oceanid --> Focalors
+Focalors --> Furina
+
+%% Khaenri'ah and Alchemy
+Rhinedottir[Rhinedottir (Gold)]
+JantungNaberius[Jantung Naberius]
+Alfisol[Riftwolves (Alfisol)]
+Humus[Durin (Humus)]
+Cretaceus[Albedo (Cretaceus)]
+
+Rhinedottir --> Alfisol
+Rhinedottir --> Humus
+Rhinedottir --> Cretaceus
+Rhinedottir --> JantungNaberius
+Rhinedottir -. Menyatu .->|Fusion| JantungNaberius
+
+%% Mini Durin Line
+Anya[Anya]
+Alice[Alice]
+MiniDurin[Mini Durin]
+NewDurin[New Durin]
+
+Anya --> MiniDurin
+Alice --> MiniDurin
+MiniDurin --> NewDurin
+Humus --> NewDurin
+
+%% Alice-Klee Line
+UnknownSpouse[??? (Pasangan Alice)]
+Klee[Klee]
+
+Alice --> Klee
+UnknownSpouse --> Klee
+Alice -->|Adopsi| Cretaceus
+Cretaceus -->|Kakak Angkat| Klee
+
+%% Kotak Kosong untuk Gambar
+Blank1["Kotak Kosong 1 — (Gambar Bisa Ditempatkan Di Sini)"]
+Blank2["Kotak Kosong 2"]
+Blank3["Kotak Kosong 3"]
+
+```
+
+---
+
+### 📌 Catatan:
+- Garis panah → berarti "menciptakan" atau "menjadi asal mula dari"
+- Garis putus-putus -.→ berarti "transformasi" atau "fusion"
+- Label seperti "adopsi" atau "kakak angkat" memperjelas hubungan sosial
+- Diagram ini **bisa di-embed dalam GitHub Markdown** dengan plugin Mermaid
+- Kotak kosong dapat kamu pakai untuk menyisipkan gambar sesuai imajinasi dan interpretasimu
+
+---
+
+
 ## **1. Ringkasan**
 
 **Elyanna** adalah proyek kecerdasan buatan lokal yang dirancang sebagai **asisten virtual** dan **sub-admin**, berjalan sepenuhnya di perangkat pengguna tanpa koneksi internet eksternal. Ia dibangun di atas model bahasa ringan *Phi-4-mini-instruct*, dan diperkuat oleh sistem ingatan modular serta mekanisme pembelajaran berkelanjutan berbasis umpan balik (*reinforcement learning* ringan).
