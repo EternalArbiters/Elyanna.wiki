@@ -1,18 +1,24 @@
 
 ```mermaid
 graph TD
+%% Format: Karakter --> KotakGambar (kosong)
 
 %% Divine Thunder Lineage
 DivineThunder["Divine Thunder"]
 RaidenEi["Raiden Ei"]
 RaidenMakoto["Raiden Makoto"]
-RaidenShogun["Raiden Shogun - Puppet"]
-Kunikuzushi["Wanderer - Kunikuzushi"]
+RaidenShogun["Raiden Shogun"]
+Kunikuzushi["Kunikuzushi (Wanderer)"]
 
 DivineThunder --> RaidenEi
 DivineThunder --> RaidenMakoto
 RaidenEi --> RaidenShogun
 RaidenEi --> Kunikuzushi
+
+RaidenEi --> EiImg["🖼️"]
+RaidenMakoto --> MakotoImg["🖼️"]
+RaidenShogun --> ShogunImg["🖼️"]
+Kunikuzushi --> KuniImg["🖼️"]
 
 %% Irminsul Lineage
 Irminsul["Irminsul"]
@@ -23,19 +29,24 @@ Irminsul --> Rukkhadevata
 Rukkhadevata --> Nahida
 Nahida -->|Adopted| Kunikuzushi
 
+Rukkhadevata --> RukkhaImg["🖼️"]
+Nahida --> NahidaImg["🖼️"]
+
 %% Pari Origin
-Pari["Pari (race)"]
+Pari["Pari"]
 Egeria["Egeria"]
 NabuMalikata["Nabu Malikata"]
-Naberius["Naberius - Shade of Life"]
-
-Rukkhadevata --> Pari
+Naberius["Naberius"]
 Egeria --> Pari
 NabuMalikata --> Pari
+Rukkhadevata --> Pari
 Naberius --> Egeria
 
-%% Fontaine Lineage
-Oceanid["Oceanid race"]
+Egeria --> EgeriaImg["🖼️"]
+Pari --> PariImg["🖼️"]
+
+%% Fontaine
+Oceanid["Oceanid"]
 Focalors["Focalors"]
 Furina["Furina"]
 
@@ -43,18 +54,23 @@ Egeria --> Oceanid
 Oceanid --> Focalors
 Focalors --> Furina
 
-%% Khaenri'ah and Alchemy
-Rhinedottir["Rhinedottir - Gold"]
+Focalors --> FocaImg["🖼️"]
+Furina --> FurinaImg["🖼️"]
+
+%% Alchemy
+Rhinedottir["Rhinedottir"]
 JantungNaberius["Jantung Naberius"]
-Alfisol["Riftwolves - Alfisol"]
-Humus["Durin - Humus"]
-Cretaceus["Albedo - Cretaceus"]
+Alfisol["Riftwolves"]
+Humus["Durin"]
+Cretaceus["Albedo"]
 
 Rhinedottir --> Alfisol
 Rhinedottir --> Humus
 Rhinedottir --> Cretaceus
-Rhinedottir --> JantungNaberius
 Rhinedottir -. Fusion .-> JantungNaberius
+
+Cretaceus --> AlbedoImg["🖼️"]
+Humus --> DurinImg["🖼️"]
 
 %% Mini Durin Line
 Anya["Anya"]
@@ -67,8 +83,11 @@ Alice --> MiniDurin
 MiniDurin --> NewDurin
 Humus --> NewDurin
 
+MiniDurin --> MiniDImg["🖼️"]
+NewDurin --> NewDImg["🖼️"]
+
 %% Alice-Klee Line
-UnknownSpouse["??? (Pasangan Alice)"]
+UnknownSpouse["???"]
 Klee["Klee"]
 
 Alice --> Klee
@@ -76,10 +95,9 @@ UnknownSpouse --> Klee
 Alice -->|Adopted| Cretaceus
 Cretaceus -->|Kakak Angkat| Klee
 
-%% Kotak Kosong untuk Gambar
-Blank1["Kotak Kosong 1 — Gambar Di Sini"]
-Blank2["Kotak Kosong 2"]
-Blank3["Kotak Kosong 3"]
+Klee --> KleeImg["🖼️"]
+Alice --> AliceImg["🖼️"]
+
 
 
 ```
