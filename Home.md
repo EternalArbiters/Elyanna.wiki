@@ -1,52 +1,54 @@
+# 🌩️ Genshin Impact — Diagram Hubungan Ketuhanan & Penciptaan
+
+Diagram berikut menggambarkan hubungan antar entitas penting dalam semesta Genshin Impact yang memiliki keterkaitan sebagai pencipta dan ciptaan (baik secara biologis, spiritual, maupun teknologis).
+
+---
 
 ```mermaid
 graph TD
-%% Format: Karakter --> KotakGambar (kosong)
 
-%% Divine Thunder Lineage
+%% ===========================
+%% DIVINE THUNDER LINEAGE
+%% ===========================
 DivineThunder["Divine Thunder"]
 RaidenEi["Raiden Ei"]
 RaidenMakoto["Raiden Makoto"]
 RaidenShogun["Raiden Shogun"]
-Kunikuzushi["Kunikuzushi (Wanderer)"]
+Kunikuzushi["Kunikuzushi / Wanderer"]
 
 DivineThunder --> RaidenEi
 DivineThunder --> RaidenMakoto
 RaidenEi --> RaidenShogun
 RaidenEi --> Kunikuzushi
 
-RaidenEi --> EiImg["🖼️"]
-RaidenMakoto --> MakotoImg["🖼️"]
-RaidenShogun --> ShogunImg["🖼️"]
-Kunikuzushi --> KuniImg["🖼️"]
-
-%% Irminsul Lineage
+%% ===========================
+%% IRMINSUL & SUMERU LINEAGE
+%% ===========================
 Irminsul["Irminsul"]
 Rukkhadevata["Rukkhadevata"]
 Nahida["Nahida"]
 
 Irminsul --> Rukkhadevata
 Rukkhadevata --> Nahida
-Nahida -->|Adopted| Kunikuzushi
+Nahida -->|"Adopsi"| Kunikuzushi
 
-Rukkhadevata --> RukkhaImg["🖼️"]
-Nahida --> NahidaImg["🖼️"]
-
-%% Pari Origin
-Pari["Pari"]
+%% ===========================
+%% PARI ORIGINS
+%% ===========================
+Pari["Pari (Race)"]
 Egeria["Egeria"]
 NabuMalikata["Nabu Malikata"]
-Naberius["Naberius"]
+Naberius["Naberius / Shade of Life"]
+
+Rukkhadevata --> Pari
 Egeria --> Pari
 NabuMalikata --> Pari
-Rukkhadevata --> Pari
 Naberius --> Egeria
 
-Egeria --> EgeriaImg["🖼️"]
-Pari --> PariImg["🖼️"]
-
-%% Fontaine
-Oceanid["Oceanid"]
+%% ===========================
+%% FONTAINE LINEAGE
+%% ===========================
+Oceanid["Oceanid (Race)"]
 Focalors["Focalors"]
 Furina["Furina"]
 
@@ -54,25 +56,24 @@ Egeria --> Oceanid
 Oceanid --> Focalors
 Focalors --> Furina
 
-Focalors --> FocaImg["🖼️"]
-Furina --> FurinaImg["🖼️"]
-
-%% Alchemy
-Rhinedottir["Rhinedottir"]
+%% ===========================
+%% KHAENRI'AH & ALCHEMY LINEAGE
+%% ===========================
+Rhinedottir["Rhinedottir (Gold)"]
 JantungNaberius["Jantung Naberius"]
-Alfisol["Riftwolves"]
-Humus["Durin"]
-Cretaceus["Albedo"]
+Alfisol["Riftwolves (Alfisol)"]
+Humus["Durin (Humus)"]
+Cretaceus["Albedo (Cretaceus)"]
 
 Rhinedottir --> Alfisol
 Rhinedottir --> Humus
 Rhinedottir --> Cretaceus
-Rhinedottir -. Fusion .-> JantungNaberius
+Rhinedottir --> JantungNaberius
+Rhinedottir -.->|"Fusion"| JantungNaberius
 
-Cretaceus --> AlbedoImg["🖼️"]
-Humus --> DurinImg["🖼️"]
-
-%% Mini Durin Line
+%% ===========================
+%% MINI DURIN LINEAGE
+%% ===========================
 Anya["Anya"]
 Alice["Alice"]
 MiniDurin["Mini Durin"]
@@ -83,33 +84,25 @@ Alice --> MiniDurin
 MiniDurin --> NewDurin
 Humus --> NewDurin
 
-MiniDurin --> MiniDImg["🖼️"]
-NewDurin --> NewDImg["🖼️"]
-
-%% Alice-Klee Line
-UnknownSpouse["???"]
+%% ===========================
+%% ALICE - KLEE LINEAGE
+%% ===========================
+UnknownSpouse["??? (Pasangan Alice)"]
 Klee["Klee"]
 
 Alice --> Klee
 UnknownSpouse --> Klee
-Alice -->|Adopted| Cretaceus
-Cretaceus -->|Kakak Angkat| Klee
-
-Klee --> KleeImg["🖼️"]
-Alice --> AliceImg["🖼️"]
-
-
-
+Alice -->|"Adopsi"| Cretaceus
+Cretaceus -->|"Kakak Angkat"| Klee
 ```
 
 ---
 
 ### 📌 Catatan:
-- Garis panah → berarti "menciptakan" atau "menjadi asal mula dari"
-- Garis putus-putus -.→ berarti "transformasi" atau "fusion"
-- Label seperti "adopsi" atau "kakak angkat" memperjelas hubungan sosial
-- Diagram ini **bisa di-embed dalam GitHub Markdown** dengan plugin Mermaid
-- Kotak kosong dapat kamu pakai untuk menyisipkan gambar sesuai imajinasi dan interpretasimu
+- Garis → menunjukkan hubungan penciptaan atau asal-usul.
+- Garis putus-putus -.-> menunjukkan transformasi atau fusi.
+- Label hubungan seperti "Adopsi" atau "Kakak Angkat" menandai hubungan sosial non-biologis.
+- Diagram ini bisa dipakai langsung di GitHub markdown jika menggunakan ekstensi Mermaid.
 
 ---
 
