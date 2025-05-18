@@ -3,11 +3,11 @@
 graph TD
 
 %% Divine Thunder Lineage
-DivineThunder([Divine Thunder])
-RaidenEi[Raiden Ei]
-RaidenMakoto[Raiden Makoto]
-RaidenShogun[Raiden Shogun (Puppet)]
-Kunikuzushi[Wanderer (Kunikuzushi)]
+DivineThunder["Divine Thunder"]
+RaidenEi["Raiden Ei"]
+RaidenMakoto["Raiden Makoto"]
+RaidenShogun["Raiden Shogun - Puppet"]
+Kunikuzushi["Wanderer - Kunikuzushi"]
 
 DivineThunder --> RaidenEi
 DivineThunder --> RaidenMakoto
@@ -15,19 +15,19 @@ RaidenEi --> RaidenShogun
 RaidenEi --> Kunikuzushi
 
 %% Irminsul Lineage
-Irminsul([Irminsul])
-Rukkhadevata[Rukkhadevata]
-Nahida[Nahida]
+Irminsul["Irminsul"]
+Rukkhadevata["Rukkhadevata"]
+Nahida["Nahida"]
 
 Irminsul --> Rukkhadevata
 Rukkhadevata --> Nahida
 Nahida -->|Adopted| Kunikuzushi
 
 %% Pari Origin
-Pari[Pari (race)]
-Egeria[Egeria]
-NabuMalikata[Nabu Malikata]
-Naberius[Naberius / Shade of Life]
+Pari["Pari (race)"]
+Egeria["Egeria"]
+NabuMalikata["Nabu Malikata"]
+Naberius["Naberius - Shade of Life"]
 
 Rukkhadevata --> Pari
 Egeria --> Pari
@@ -35,32 +35,32 @@ NabuMalikata --> Pari
 Naberius --> Egeria
 
 %% Fontaine Lineage
-Oceanid[Oceanid race]
-Focalors[Focalors]
-Furina[Furina]
+Oceanid["Oceanid race"]
+Focalors["Focalors"]
+Furina["Furina"]
 
 Egeria --> Oceanid
 Oceanid --> Focalors
 Focalors --> Furina
 
 %% Khaenri'ah and Alchemy
-Rhinedottir[Rhinedottir (Gold)]
-JantungNaberius[Jantung Naberius]
-Alfisol[Riftwolves (Alfisol)]
-Humus[Durin (Humus)]
-Cretaceus[Albedo (Cretaceus)]
+Rhinedottir["Rhinedottir - Gold"]
+JantungNaberius["Jantung Naberius"]
+Alfisol["Riftwolves - Alfisol"]
+Humus["Durin - Humus"]
+Cretaceus["Albedo - Cretaceus"]
 
 Rhinedottir --> Alfisol
 Rhinedottir --> Humus
 Rhinedottir --> Cretaceus
 Rhinedottir --> JantungNaberius
-Rhinedottir -. Menyatu .->|Fusion| JantungNaberius
+Rhinedottir -. Fusion .-> JantungNaberius
 
 %% Mini Durin Line
-Anya[Anya]
-Alice[Alice]
-MiniDurin[Mini Durin]
-NewDurin[New Durin]
+Anya["Anya"]
+Alice["Alice"]
+MiniDurin["Mini Durin"]
+NewDurin["New Durin"]
 
 Anya --> MiniDurin
 Alice --> MiniDurin
@@ -68,18 +68,19 @@ MiniDurin --> NewDurin
 Humus --> NewDurin
 
 %% Alice-Klee Line
-UnknownSpouse[??? (Pasangan Alice)]
-Klee[Klee]
+UnknownSpouse["??? (Pasangan Alice)"]
+Klee["Klee"]
 
 Alice --> Klee
 UnknownSpouse --> Klee
-Alice -->|Adopsi| Cretaceus
+Alice -->|Adopted| Cretaceus
 Cretaceus -->|Kakak Angkat| Klee
 
 %% Kotak Kosong untuk Gambar
-Blank1["Kotak Kosong 1 — (Gambar Bisa Ditempatkan Di Sini)"]
+Blank1["Kotak Kosong 1 — Gambar Di Sini"]
 Blank2["Kotak Kosong 2"]
 Blank3["Kotak Kosong 3"]
+
 
 ```
 
