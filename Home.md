@@ -7,82 +7,95 @@ Diagram berikut menggambarkan hubungan antar entitas penting dalam semesta Gensh
 ```mermaid
 graph TD
 
-%% === Divine Thunder Lineage ===
-subgraph Divine_Lineage ["Divine Thunder Lineage"]
-  DivineThunder["Divine Thunder"]
-  DivineThunder --> RaidenEi["Raiden Ei"]
-  DivineThunder --> RaidenMakoto["Raiden Makoto"]
-  RaidenEi --> RaidenShogun["Raiden Shogun"]
-  RaidenEi --> Kunikuzushi["Kunikuzushi / Wanderer"]
-end
+%% ===========================
+%% DIVINE THUNDER LINEAGE
+%% ===========================
+DivineThunder["Divine Thunder"]
+RaidenEi["Raiden Ei"]
+RaidenMakoto["Raiden Makoto"]
+RaidenShogun["Raiden Shogun"]
+Kunikuzushi["Kunikuzushi / Wanderer"]
 
-%% === Irminsul Lineage ===
-subgraph Irminsul_Lineage ["Irminsul Lineage"]
-  Irminsul["Irminsul"]
-  Irminsul --> Rukkhadevata["Rukkhadevata"]
-  Rukkhadevata --> Nahida["Nahida"]
-  Nahida -->|Adopted| Kunikuzushi
-end
+DivineThunder --> RaidenEi
+DivineThunder --> RaidenMakoto
+RaidenEi --> RaidenShogun
+RaidenEi --> Kunikuzushi
 
-%% === Pari Origin ===
-subgraph Pari_Lineage ["Pari Origins"]
-  Naberius["Naberius / Shade of Life"]
-  Egeria["Egeria"]
-  NabuMalikata["Nabu Malikata"]
-  Pari["Pari"]
-  Naberius --> Egeria
-  Egeria --> Pari
-  NabuMalikata --> Pari
-  Rukkhadevata --> Pari
-end
+%% ===========================
+%% IRMINSUL & SUMERU LINEAGE
+%% ===========================
+Irminsul["Irminsul"]
+Rukkhadevata["Rukkhadevata"]
+Nahida["Nahida"]
 
-%% === Fontaine ===
-subgraph Fontaine_Lineage ["Fontaine Lineage"]
-  Oceanid["Oceanid"]
-  Focalors["Focalors"]
-  Furina["Furina"]
-  Egeria --> Oceanid
-  Oceanid --> Focalors
-  Focalors --> Furina
-end
+Irminsul --> Rukkhadevata
+Rukkhadevata --> Nahida
+Nahida -->|"Adopsi"| Kunikuzushi
 
-%% === Khaenri'ah & Alchemy ===
-subgraph Khaenriah_Lineage ["Khaenri'ah & Alchemy"]
-  Rhinedottir["Rhinedottir (Gold)"]
-  JantungNaberius["Jantung Naberius"]
-  Alfisol["Alfisol (Riftwolves)"]
-  Humus["Humus (Durin)"]
-  Cretaceus["Cretaceus (Albedo)"]
-  Rhinedottir --> Alfisol
-  Rhinedottir --> Humus
-  Rhinedottir --> Cretaceus
-  Rhinedottir --> JantungNaberius
-  Rhinedottir -. Fusion .-> JantungNaberius
-end
+%% ===========================
+%% PARI ORIGINS
+%% ===========================
+Pari["Pari (Race)"]
+Egeria["Egeria"]
+NabuMalikata["Nabu Malikata"]
+Naberius["Naberius / Shade of Life"]
 
-%% === Mini Durin Line ===
-subgraph Durin_Lineage ["Durin Reborn Lineage"]
-  Anya["Anya"]
-  Alice["Alice"]
-  MiniDurin["Mini Durin"]
-  NewDurin["New Durin"]
-  Anya --> MiniDurin
-  Alice --> MiniDurin
-  MiniDurin --> NewDurin
-  Humus --> NewDurin
-end
+Rukkhadevata --> Pari
+Egeria --> Pari
+NabuMalikata --> Pari
+Naberius --> Egeria
 
-%% === Alice-Klee Family ===
-subgraph Klee_Lineage ["Keluarga Alice & Klee"]
-  UnknownSpouse["??? (Pasangan Alice)"]
-  Klee["Klee"]
-  Alice --> Klee
-  UnknownSpouse --> Klee
-  Alice -->|Adopsi| Cretaceus
-  Cretaceus -->|Kakak Angkat| Klee
-end
+%% ===========================
+%% FONTAINE LINEAGE
+%% ===========================
+Oceanid["Oceanid (Race)"]
+Focalors["Focalors"]
+Furina["Furina"]
 
+Egeria --> Oceanid
+Oceanid --> Focalors
+Focalors --> Furina
+
+%% ===========================
+%% KHAENRI'AH & ALCHEMY LINEAGE
+%% ===========================
+Rhinedottir["Rhinedottir (Gold)"]
+JantungNaberius["Jantung Naberius"]
+Alfisol["Riftwolves (Alfisol)"]
+Humus["Durin (Humus)"]
+Cretaceus["Albedo (Cretaceus)"]
+
+Rhinedottir --> Alfisol
+Rhinedottir --> Humus
+Rhinedottir --> Cretaceus
+Rhinedottir --> JantungNaberius
+Rhinedottir -.->|"Fusion"| JantungNaberius
+
+%% ===========================
+%% MINI DURIN LINEAGE
+%% ===========================
+Anya["Anya"]
+Alice["Alice"]
+MiniDurin["Mini Durin"]
+NewDurin["New Durin"]
+
+Anya --> MiniDurin
+Alice --> MiniDurin
+MiniDurin --> NewDurin
+Humus --> NewDurin
+
+%% ===========================
+%% ALICE - KLEE LINEAGE
+%% ===========================
+UnknownSpouse["??? (Pasangan Alice)"]
+Klee["Klee"]
+
+Alice --> Klee
+UnknownSpouse --> Klee
+Alice -->|"Adopsi"| Cretaceus
+Cretaceus -->|"Kakak Angkat"| Klee
 ```
+
 
 ---
 
