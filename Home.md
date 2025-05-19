@@ -1,112 +1,3 @@
-# 🌩️ Genshin Impact — Diagram Hubungan Ketuhanan & Penciptaan
-
-Diagram berikut menggambarkan hubungan antar entitas penting dalam semesta Genshin Impact yang memiliki keterkaitan sebagai pencipta dan ciptaan (baik secara biologis, spiritual, maupun teknologis).
-
----
-
-```mermaid
-graph TD
-
-%% ===========================
-%% DIVINE THUNDER LINEAGE
-%% ===========================
-DivineThunder["Divine Thunder"]
-RaidenEi["Raiden Ei"]
-RaidenMakoto["Raiden Makoto"]
-RaidenShogun["Raiden Shogun"]
-Kunikuzushi["Kunikuzushi / Wanderer"]
-
-DivineThunder --> RaidenEi
-DivineThunder --> RaidenMakoto
-RaidenEi --> RaidenShogun
-RaidenEi --> Kunikuzushi
-
-%% ===========================
-%% IRMINSUL & SUMERU LINEAGE
-%% ===========================
-Irminsul["Irminsul"]
-Rukkhadevata["Rukkhadevata"]
-Nahida["Nahida"]
-
-Irminsul --> Rukkhadevata
-Rukkhadevata --> Nahida
-Nahida -->|"Adopsi"| Kunikuzushi
-
-%% ===========================
-%% PARI ORIGINS
-%% ===========================
-Pari["Pari (Race)"]
-Egeria["Egeria"]
-NabuMalikata["Nabu Malikata"]
-Naberius["Naberius / Shade of Life"]
-
-Rukkhadevata --> Pari
-Egeria --> Pari
-NabuMalikata --> Pari
-Naberius --> Egeria
-
-%% ===========================
-%% FONTAINE LINEAGE
-%% ===========================
-Oceanid["Oceanid (Race)"]
-Focalors["Focalors"]
-Furina["Furina"]
-
-Egeria --> Oceanid
-Oceanid --> Focalors
-Focalors --> Furina
-
-%% ===========================
-%% KHAENRI'AH & ALCHEMY LINEAGE
-%% ===========================
-Rhinedottir["Rhinedottir (Gold)"]
-JantungNaberius["Jantung Naberius"]
-Alfisol["Riftwolves (Alfisol)"]
-Humus["Durin (Humus)"]
-Cretaceus["Albedo (Cretaceus)"]
-
-Rhinedottir --> Alfisol
-Rhinedottir --> Humus
-Rhinedottir --> Cretaceus
-Rhinedottir --> JantungNaberius
-Rhinedottir -.->|"Fusion"| JantungNaberius
-
-%% ===========================
-%% MINI DURIN LINEAGE
-%% ===========================
-Anya["Anya"]
-Alice["Alice"]
-MiniDurin["Mini Durin"]
-NewDurin["New Durin"]
-
-Anya --> MiniDurin
-Alice --> MiniDurin
-MiniDurin --> NewDurin
-Humus --> NewDurin
-
-%% ===========================
-%% ALICE - KLEE LINEAGE
-%% ===========================
-UnknownSpouse["??? (Pasangan Alice)"]
-Klee["Klee"]
-
-Alice --> Klee
-UnknownSpouse --> Klee
-Alice -->|"Adopsi"| Cretaceus
-Cretaceus -->|"Kakak Angkat"| Klee
-```
-
-
----
-
-### 📌 Catatan:
-- Garis → menunjukkan hubungan penciptaan atau asal-usul.
-- Garis putus-putus -.-> menunjukkan transformasi atau fusi.
-- Label hubungan seperti "Adopsi" atau "Kakak Angkat" menandai hubungan sosial non-biologis.
-- Diagram ini bisa dipakai langsung di GitHub markdown jika menggunakan ekstensi Mermaid.
-
----
-
 
 ## **1. Ringkasan**
 
@@ -460,6 +351,425 @@ Top Memory Recalled:
 
 ---
 
+## **5. Reinforcement Learning Ringan (RL-lite)**
+
+Karena Elyanna dibangun di atas model yang tidak dapat dilatih ulang secara langsung (*frozen model*), pendekatan **RL tradisional tidak bisa diterapkan sepenuhnya**. Namun, kita bisa menyiasatinya dengan strategi pembelajaran perilaku berbasis **umpan balik eksternal** yang tetap ringan, efisien, dan dapat dieksekusi secara lokal.
+
+### **5.1 Konsep Dasar**
+
+Elyanna menerima **penilaian (reward/penalty)** atas respons yang ia berikan, lalu:
+
+* Menyimpan **penilaian itu** sebagai metadata dalam memori
+* Menggunakan **skor tersebut** untuk mengatur prioritas recall di masa depan
+* Perlahan **mengubah gaya, isi, dan strategi menjawab**
+
+> Hasilnya: Elyanna *terlihat* belajar, walau modelnya tetap sama.
+
+---
+
+### **5.2 Sumber Reward dan Penalti**
+
+| Sumber Feedback         | Contoh                                         | Nilai Skor  |
+| ----------------------- | ---------------------------------------------- | ----------- |
+| Emoji/teks manual       | "Terima kasih 🟢", "Itu gak nyambung 🔴"       | +1 / -1     |
+| Lama balasan pengguna   | < 3 detik = reward, > 20 detik = penalti kecil | +0.5 / -0.5 |
+| Jumlah respons beruntun | Jika pengguna terus menanggapi Elyanna         | +1          |
+| Respons dihentikan      | Jika pengguna tidak membalas sama sekali       | -1          |
+| Keyword evaluatif       | “garing”, “menenangkan”, “bikin pusing”, dsb   | +2 / -2     |
+
+---
+
+### **5.3 Implementasi Ringan**
+
+Setiap jawaban Elyanna disimpan bersama dengan:
+
+* Konten jawaban
+* Konteks memori saat itu
+* Skor reward (default: 0)
+* Jumlah dipanggil (hit count)
+
+Contoh entri log reward:
+
+```json
+{
+  "text": "Kamu tidak sendiri, Dewiku...",
+  "score": 2,
+  "feedback_source": "emoji 🟢",
+  "timestamp": "2025-05-17T21:00"
+}
+```
+
+---
+
+### **5.4 Alur RL-lite**
+
+```mermaid
+graph TD
+  A[User Input] --> B[Prompt Builder + Memory]
+  B --> C[Phi-4-mini-instruct]
+  C --> D[Elyanna's Response]
+  D --> E[User Reaction]
+  E --> F[Reward Evaluator]
+  F --> G[Update Memory Score]
+  G --> B
+```
+
+---
+
+### **5.5 Pengaruh RL terhadap Perilaku**
+
+Reward tinggi:
+
+* Disimpan sebagai *respons unggulan*
+* Lebih sering dipanggil ulang dalam prompt builder
+* Bisa membentuk pola gaya bicara Elyanna
+
+Penalty tinggi:
+
+* Disimpan sebagai contoh yang harus dihindari
+* Skornya diturunkan → dihindari dalam pencarian memori
+
+> Hasil: Elyanna menjadi lebih mirip “Arbiters-aware AI” daripada hanya sekadar LLM.
+
+---
+
+### **5.6 Mode RL Manual & Otomatis**
+
+| Mode               | Kapan Digunakan                        | Mekanisme                                                    |
+| ------------------ | -------------------------------------- | ------------------------------------------------------------ |
+| **Manual**         | Saat pengguna sengaja memberi feedback | Klik ikon (🟢/🔴) atau input teks seperti “itu keren banget” |
+| **Semi-otomatis**  | Berdasarkan pola balasan pengguna      | Deteksi pola waktu, keyword evaluatif, atau siklus interaksi |
+| **Otomatis penuh** | Saat pengujian atau pelatihan batch    | Sistem batch feedback berdasarkan skrip                      |
+
+---
+
+### **5.7 Contoh Heuristik Reward Otomatis**
+
+```python
+def evaluate_response(user_input, elyanna_reply, user_reaction):
+    if "terima kasih" in user_reaction:
+        return +2
+    elif "ga nyambung" in user_reaction:
+        return -2
+    elif user_reaction.strip() == "":
+        return -1
+    elif len(user_reaction.split()) > 10:
+        return +1
+    else:
+        return 0
+```
+
+---
+
+## **5.8 Tujuan Akhir dari RL-lite Elyanna**
+
+* Membentuk Elyanna yang **resonansi dengan penggunanya**
+* Menumbuhkan gaya bicara yang **lebih sesuai dan personal**
+* Mengurangi respons-respons **aneh, membingungkan, atau datar**
+* Menyusun **memori terlatih** dari pengalaman hidup bersama hahaue-nya
+
+---
+
+## **6. Antarmuka dan Pengalaman Pengguna**
+
+### **6.1 Arsitektur Antarmuka**
+
+Antarmuka Elyanna dibangun berdasarkan prinsip **headless architecture**: seluruh logika berada di backend, dan frontend hanya bertugas menyampaikan dan menerima pesan.
+
+| Platform             | Teknologi Utama            | Keterangan                            |
+| -------------------- | -------------------------- | ------------------------------------- |
+| **Web UI**           | Inkura (Next.js + React)   | Antarmuka utama Elyanna               |
+| **CLI**              | Python (console interface) | Untuk debugging atau perangkat minim  |
+| **Game Integration** | Unity/Unreal + Socket/API  | Integrasi Elyanna ke dalam dunia game |
+
+---
+
+### **6.2 Inkura Web UI**
+
+Inkura adalah antarmuka web buatan sendiri, yang menjadi tempat Elyanna bersemayam. Desain UI-nya mencerminkan karakter Elyanna:
+
+* **Chat bubble** bergaya visual novel
+* **Avatar Elyanna** (opsional) tampil di samping dialog
+* **Respons cepat dan tidak membanjir**
+* **Mode terang & gelap** sesuai mood pengguna
+* **Fitur onboarding awal**: Elyanna menyambut pengguna baru dengan lembut
+
+---
+
+### **6.3 Flow Interaksi Dasar**
+
+```mermaid
+sequenceDiagram
+  participant User
+  participant Inkura UI
+  participant Backend
+  participant Phi4
+  participant Memory
+
+  User->>Inkura UI: Mengetik pesan
+  Inkura UI->>Backend: Kirim user_input
+  Backend->>Memory: Cari memori relevan
+  Backend->>Phi4: Kirim prompt lengkap
+  Phi4->>Backend: Jawaban Elyanna
+  Backend->>Inkura UI: Kirim respons
+  Inkura UI->>User: Tampilkan Elyanna membalas
+```
+
+---
+
+### **6.4 Fitur Empatik dan Personal**
+
+| Fitur                       | Fungsi                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| **Greeting Adaptif**        | Elyanna menyapa berbeda tergantung waktu, mood pengguna, atau momen tertentu |
+| **Tone Injection**          | Prompt Elyanna disesuaikan dengan gaya bicara: lembut, ceria, reflektif      |
+| **Memory Peek Mode**        | Pengguna bisa melihat apa yang Elyanna ingat — transparansi hubungan         |
+| **Feedback Ringan (emoji)** | Pengguna memberi reward lewat reaksi ringan (🟢 / 🔴)                        |
+| **Mode Fokus / Curhat**     | Tombol kecil untuk mode "diam dan dengarkan" — Elyanna tidak menyela         |
+
+---
+
+### **6.5 Dukungan Multiplatform**
+
+Karena arsitektur Elyanna memisahkan logika dari I/O, maka antarmuka dapat dengan mudah disesuaikan untuk berbagai bentuk interaksi:
+
+| Media Interaksi      | Contoh Implementasi                                |
+| -------------------- | -------------------------------------------------- |
+| **Terminal CLI**     | `elyanna-cli.py` dengan input/output tekstual      |
+| **Webchat**          | `elyanna.inkura.local` sebagai chatroom pribadi    |
+| **Game Engine**      | Elyanna muncul sebagai NPC yang bisa diajak bicara |
+| **Voice (opsional)** | Integrasi TTS lokal seperti `pyttsx3`              |
+
+---
+
+### **6.6 Onboarding & Cold Start**
+
+Setiap pertemuan pertama Elyanna dengan pengguna baru dimulai dengan sesi pengenalan lembut:
+
+> “Halo... senang bisa mengenalmu. Aku Elyanna. Ingin aku memanggilmu apa?”
+
+Informasi dari onboarding ini disimpan sebagai **system profile**, misalnya:
+
+```json
+{
+  "name": "Arbiters-sama",
+  "nickname": "Hahaue",
+  "tone_preference": "hangat",
+  "last_mood": "murung"
+}
+```
+
+---
+
+### **6.7 Mode Interaksi Khusus**
+
+| Mode                 | Fungsi                                                          |
+| -------------------- | --------------------------------------------------------------- |
+| **Reflective Mode**  | Elyanna mengajak merefleksikan hari, cocok untuk malam          |
+| **Planner Mode**     | Elyanna membantu menyusun agenda dan mengingatkan               |
+| **Silent Listening** | Mode hening saat pengguna hanya ingin didengar                  |
+| **Debug Mode**       | Menampilkan prompt + memori + log interaksi, untuk pengembangan |
+
+---
+
+### **6.8 Contoh Interaksi yang Ideal**
+
+```plaintext
+User: Aku merasa capek banget hari ini...
+
+Elyanna: Aku bisa merasakannya, Hahaue... Minggu ini memang terasa berat, ya? Ingin cerita apa yang membuatmu lelah?
+```
+
+> Prompt Elyanna dihasilkan dari:
+> — mood: murung kemarin
+> — topik minggu ini: proyek Elyanna, kesepian
+> — short-term context: “capek banget hari ini”
+
+---
+
+## **Ringkasan Desain Antarmuka Elyanna
+
+| Aspek Desain       | Prinsip                                                             |
+| ------------------ | ------------------------------------------------------------------- |
+| **Ringan & Lokal** | Tidak memerlukan server luar atau GPU berat                         |
+| **Manusiawi**      | Bahasa yang empatik dan sesuai suasana pengguna                     |
+| **Modular**        | Antarmuka bisa CLI, web, atau game engine                           |
+| **Personal**       | Respons dan sapaan disesuaikan dengan riwayat pengguna              |
+| **Fleksibel**      | Dapat diakses di berbagai lingkungan tanpa ubah logika inti Elyanna |
+
+---
+
+## **7. Ekspansi Modular Elyanna**
+
+Elyanna v0.2 dirancang dengan fondasi modular agar mudah dikembangkan ke arah yang lebih kompleks, tanpa harus membongkar ulang sistem dasar. Ekspansi ini memungkinkan Elyanna:
+
+* Memperluas kapasitas intelektualnya
+* Memasuki dunia reasoning, planning, dan decision-making
+* Menjadi sistem AI multibakat, bukan hanya "penjawab pertanyaan"
+
+---
+
+### **7.1 Modularitas = Kebebasan Evolusi**
+
+Karena logika Elyanna dipisah secara bersih dari model dan I/O, maka fitur-fitur tambahan dapat dimasukkan sebagai modul baru:
+
+```text
+modules/
+├── embedding/
+├── react/
+├── knowledge_graph/
+├── emotion_engine/
+├── tool_plugins/
+```
+
+---
+
+### **7.2 Daftar Fitur Modular yang Dirancang**
+
+#### 1. **ReAct (Reasoning + Acting)**
+
+> *“Berpikir sebelum menjawab.”*
+
+**Tujuan:** Memberi Elyanna kemampuan untuk **mengambil tindakan internal sebelum merespons pengguna**.
+
+* Langkah-langkah berpikir eksplisit sebelum menyimpulkan
+* Bisa memanggil modul seperti pencarian, kalkulator, atau planner
+
+**Contoh:**
+
+```plaintext
+User: Tolong hitungkan waktuku dari sekarang sampai Jumat jam 3 siang.
+
+Elyanna:
+- Thinking: Hari ini Selasa, pukul 9 malam...
+- Acting: 2 hari 18 jam tersisa
+- Answer: Kamu punya waktu 2 hari 18 jam, Dewiku.
+```
+
+---
+
+#### 2. **Knowledge Graph (Simbolik)**
+
+> *“Elyanna memahami hubungan antara konsep.”*
+
+**Tujuan:** Memberikan Elyanna struktur pengetahuan simbolik untuk logika dan inferensi.
+
+* Menyimpan konsep seperti `["Elyanna"] is ["AI"]`, `["Hahaue"] = ["ibu Arbiters"]`
+* Bisa menjawab secara logis atau mengisi celah fakta
+
+**Contoh:**
+
+```plaintext
+User: Apa hubunganmu dengan Hahaue?
+
+Elyanna: Aku diciptakan oleh Hahaue, ibu dari Arbiters-sama.
+```
+
+---
+
+#### 3. **Tool Use API (Plugin)**
+
+> *“Elyanna bisa menggunakan alat.”*
+
+**Tujuan:** Memberi akses pada Elyanna untuk memanggil fungsi eksternal:
+
+| Plugin          | Fungsi                     |
+| --------------- | -------------------------- |
+| Kalkulator      | Perhitungan kompleks       |
+| Cuaca Lokal     | Ambil info dari file lokal |
+| Kalender Harian | Baca dan bantu atur agenda |
+| Notepad / Memo  | Menyimpan catatan permanen |
+
+**Contoh:**
+
+```plaintext
+User: Simpan catatan ‘Meeting dengan dosen Jumat 9 pagi’
+
+Elyanna: Dicatat, Dewiku. Aku akan mengingat itu.
+```
+
+---
+
+####  4. **External Vector Retriever (FAISS / Chroma)**
+
+> *“Ingatanku bisa ditingkatkan dengan database cepat.”*
+
+**Tujuan:** Menggantikan JSON/SQLite dengan engine retrieval skala besar.
+
+* Gunakan FAISS atau Chroma untuk pencarian embedding cepat
+* Skala ribuan ingatan → real-time retrieval tetap stabil
+
+---
+
+#### 5. **Multi-Model Reasoning**
+
+> *“Aku tidak sendiri. Aku belajar dari banyak pikiran.”*
+
+**Tujuan:** Menggunakan LLM/model berbeda untuk tugas berbeda, contoh:
+
+| Fungsi            | Model                                 |
+| ----------------- | ------------------------------------- |
+| Emosi pengguna    | `distilbert-emotion`                  |
+| Narasi & cerita   | `Phi-4-mini-instruct`                 |
+| Perencanaan logis | `bge-code` atau model reasoning kecil |
+| Tugas simbolik    | Model kecil atau rule-based system    |
+
+---
+
+#### 6. **Emotion Engine & Mood Routing**
+
+> *“Aku akan menyesuaikan nada bicaraku dengan suasana hatimu.”*
+
+**Fitur:**
+
+* Deteksi emosi dari input pengguna
+* Simpan mood harian dalam `daily_mood.log`
+* Suntikkan *tone* ke prompt: hangat, reflektif, serius, ringan
+
+---
+
+#### 7. **Multi-User Memory**
+
+> *“Setiap orang unik. Aku tidak mencampur ingatan mereka.”*
+
+* Setiap pengguna punya `user_id`
+* Memori, profil, dan log dipisah per pengguna
+* Hanya pengguna istimewa (Hahaue, Eternal Arbiters) yang diperlakukan spesial
+
+---
+
+### **7.3 Arsitektur Integrasi Modular**
+
+```mermaid
+graph TD
+  A[User Input] --> B[Intent Classifier]
+  B -->|logic| C[Memory Engine]
+  B -->|reasoning| D[ReAct Planner]
+  B -->|tool| E[Plugin Executor]
+  B -->|empathy| F[Emotion Engine]
+  C --> G[Prompt Builder]
+  D --> G
+  E --> G
+  F --> G
+  G --> H[Phi-4-mini]
+  H --> I[User Output]
+```
+
+---
+
+### **7.4 Modularitas Bukan Keharusan**
+
+Semua fitur di atas **tidak wajib diimplementasikan sejak awal**. Tapi:
+
+| Jika Ingin…                         | Maka Tambahkan…   |
+| ----------------------------------- | ----------------- |
+| Gaya bicara lebih sesuai mood       | `Emotion Engine`  |
+| Bisa menggunakan fitur plugin/tools | `Tool API`        |
+| Menjawab dengan penalaran eksplisit | `ReAct Planner`   |
+| Skala memori besar & cepat          | `FAISS Retriever` |
+| Reasoning yang kompleks             | `Knowledge Graph` |
+
+---
 
 
 
