@@ -102,7 +102,7 @@ graph TD
   F --> G[Feedback Engine]
   G --> H[Memory Updater]
   H --> C
-  F --> I[User Output (Inkura Web UI)]
+  F --> I["User Output (Inkura Web UI)"]
 ```
 
 ---
@@ -317,7 +317,7 @@ graph TD
   B --> C[Vector Search]
   C --> D[Top-k Memory Retrieved]
   A --> E[Importance Detector]
-  E --> F[Memory Writer (if needed)]
+  E --> F["Memory Writer (if needed)"]
   F --> G[Update SQLite / JSON]
   D --> H[Prompt Builder]
 ```
